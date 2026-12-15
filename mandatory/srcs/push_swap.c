@@ -39,9 +39,10 @@ char	**split_args(int *argc, char **argv, int *tofree)
 {
 	char	**split_args;
 
-	split_args = ft_split_mult(argv[0], " \t\n");
-	if (split_args == NULL)
+	split_args = ft_split_mult(argv[0], " \t\n\r\v\f");
+	if (split_args == NULL || !split_args[0])
 	{
+		free(split_args);
 		ft_putstr_fd("Error\n", 2);
 		*argc = 1;
 		return (NULL);
@@ -63,7 +64,6 @@ void	ft_free(t_elem *stack_a, t_elem *stack_b, char **split_list, int tofree)
 			free(split_list[i]);
 			i++;
 		}
-		free(split_list[i]);
 		free(split_list);
 	}
 	if (stack_a != NULL)
@@ -74,29 +74,26 @@ void	ft_free(t_elem *stack_a, t_elem *stack_b, char **split_list, int tofree)
 
 int	main(int argc, char **argv)
 {
-	int		error;
 	t_elem	*stack_a;
 	t_elem	*stack_b;
-	char	**split_list;
 	int		tofree;
+	int		status;
 
+	if (argc == 1)
+		return (0);
 	tofree = 0;
 	argv++;
-	split_list = argv;
 	if (argc == 2)
-		split_list = split_args(&argc, argv, &tofree);
-	error = ft_handle_errors(argc, split_list);
-	if (error == -1 || error == 0)
-	{
-		ft_free(NULL, NULL, split_list, tofree);
-		return (0);
-	}
-	stack_a = create_tab(argc, split_list, 1);
-	stack_b = create_tab(argc, split_list, 0);
-	if (stack_a == NULL || stack_b == NULL)
+		argv = split_args(&argc, argv, &tofree);
+	if (!argv || ft_handle_errors(argc, argv) < 1)
+		return (ft_free(NULL, NULL, argv, tofree), EXIT_FAILURE);
+	stack_a = create_tab(argc, argv, 1);
+	stack_b = create_tab(argc, argv, 0);
+	status = (!stack_a || !stack_b);
+	if (status)
 		ft_putstr_fd("Error\n", 2);
 	else if (is_sorted(stack_a) == -1)
 		choose_resolve(stack_a, stack_b, argc);
-	ft_free(stack_a, stack_b, split_list, tofree);
-	return (0);
+	ft_free(stack_a, stack_b, argv, tofree);
+	return (status);
 }

@@ -31,7 +31,7 @@ int	get_start_stack(t_elem *stack)
 	int	first;
 
 	first = 0;
-	while (stack[first].filled != 1)
+	while (stack[first].index != -1 && stack[first].filled != 1)
 		first++;
 	if (stack[first].index == -1)
 		first--;

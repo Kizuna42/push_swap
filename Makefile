@@ -42,7 +42,7 @@ ${NAME}:		${OBJS} ${LIBFT}
 			${CC} ${CFLAGS} ${OBJS} ${INCLUDE} ${LIB} -o $@
 
 ${LIBFT}:		FORCE
-			make -C ${LIBPATH}
+			$(MAKE) -C ${LIBPATH}
 
 FORCE:
 
@@ -56,7 +56,8 @@ fclean:			clean
 			make fclean -C ${LIBPATH}
 			rm -f ${NAME}
 
-re:				fclean all
+re:				fclean
+			$(MAKE) all
 
 test:			all
 			python3 tests/test_push_swap.py ./${NAME}

@@ -20,9 +20,9 @@ static int	print_error(void)
 
 int	ps_parse_int(const char *str, int *out)
 {
-	long	num;
-	int		sign;
-	int		i;
+	long long	num;
+	int			sign;
+	int			i;
 
 	i = 0;
 	sign = 1;

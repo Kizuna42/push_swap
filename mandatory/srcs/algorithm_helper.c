@@ -36,94 +36,64 @@ void	resolve_three(t_elem *stack)
 		shift_down(stack, "rra\n");
 }
 
-int	get_op_for_topplace(t_elem *stack_a, int index, int reel)
+/* A is sorted cyclically. Search from the smallest element, then wrap. */
+static int	insertion(t_elem *a, int size, int pivot, int value)
 {
-	int	count_op;
-	int	start;
-	int	end;
-	int	median;
+	int	left;
+	int	right;
+	int	mid;
 
-	count_op = 0;
-	start = get_start_stack(stack_a);
-	end = get_end_stack(stack_a);
-	median = start + ((end - start) / 2);
-	if (index > median)
+	left = 0;
+	right = size;
+	while (left < right)
 	{
-		count_op = end - index + 1;
-		if (reel == 1)
-			count_op = -count_op;
+		mid = left + (right - left) / 2;
+		if (a[(pivot + mid) % size].num < value)
+			left = mid + 1;
+		else
+			right = mid;
 	}
-	else if (index <= median)
-		count_op = index - start;
-	return (count_op);
+	return ((pivot + left) % size);
 }
 
-int	get_op_for_gplace(t_elem *a, t_elem *b, int index)
+static void	consider(t_move *best, int a, int b)
 {
-	int		count_op;
-	int		coherence;
-	t_elem	min_num_behind;
+	int	cost;
 
-	count_op = 0;
-	count_op += get_op_for_topplace(a, index, 0);
-	if (get_min_stack(b).num > a[index].num
-		|| get_max_stack(b, -1).num < a[index].num)
-		count_op += get_op_for_topplace(b, get_min_stack(b).index, 0);
+	if (a >= 0 && b >= 0)
+		cost = ft_max(a, b);
+	else if (a <= 0 && b <= 0)
+		cost = -ft_min(a, b);
 	else
+		cost = ft_max(a, b) - ft_min(a, b);
+	if (cost < best->cost)
 	{
-		min_num_behind = get_min_above_tresh(b, a[index].num);
-		count_op += get_op_for_topplace(b, b[min_num_behind.index].index, 0);
+		best->a = a;
+		best->b = b;
+		best->cost = cost;
 	}
-	coherence = get_coherences(a, b, index);
-	if (coherence < 0)
-		coherence = -coherence;
-	count_op = count_op - coherence;
-	return (count_op + 1);
 }
 
-int	get_coherences(t_elem *stack_a, t_elem *stack_b, int index)
+t_move	best_move(t_elem *a, t_elem *b, int size_a, int size_b)
 {
-	int	op_a;
-	int	op_b;
-	int	dist;
-	int	min;
-
-	op_a = get_op_for_topplace(stack_a, index, 1);
-	if (get_min_stack(stack_b).num > stack_a[index].num
-		|| get_max_stack(stack_b, -1).num < stack_a[index].num)
-		op_b = get_op_for_topplace(stack_b, get_min_stack(stack_b).index, 1);
-	else
-	{
-		min = get_min_above_tresh(stack_b, stack_a[index].num).index;
-		op_b = get_op_for_topplace(stack_b, min, 1);
-	}
-	dist = 0;
-	if (op_a > 0 && op_b > 0)
-		dist = ft_min(op_a, op_b);
-	if (op_a < 0 && op_b < 0)
-		dist = ft_max(op_a, op_b);
-	return (dist);
-}
-
-int	get_best_op_index(t_elem *stack_a, t_elem *stack_b, int stack_size)
-{
+	int		pivot;
 	int		i;
-	int		cost;
-	int		start;
-	t_elem	minsort;
+	int		j;
+	t_move	best;
 
-	start = get_start_stack(stack_a);
-	i = start;
-	minsort.num = -1;
-	while (i < stack_size - 1)
+	best.cost = INT_MAX;
+	pivot = get_min_stack(a).index - size_b;
+	a += size_b;
+	b += size_a;
+	j = 0;
+	while (j < size_b && best.cost)
 	{
-		cost = get_op_for_gplace(stack_a, stack_b, i);
-		if (cost < minsort.num || minsort.num == -1)
-		{
-			minsort.num = cost;
-			minsort.index = i;
-		}
-		i++;
+		i = insertion(a, size_a, pivot, b[j].num);
+		consider(&best, i, j);
+		consider(&best, i - size_a, j);
+		consider(&best, i, j - size_b);
+		consider(&best, i - size_a, j - size_b);
+		j++;
 	}
-	return (minsort.index);
+	return (best);
 }
