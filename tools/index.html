@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>push_swap · 命令の再生</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+  <script defer src="replay.js"></script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap header">
+      <div class="brand"><svg width="35" height="31" viewBox="0 0 35 31" aria-hidden="true">
+        <path fill="currentColor" d="M0 1h18v6H0zm0 10h27v6H0zm0 10h34v6H0z"/>
+        <path fill="#ea602c" d="M22 1h12v6H22z"/>
+      </svg>push_swap</div>
+      <button id="edit" type="button"><span aria-hidden="true">＋</span> 入力を変更</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>命令の再生</h1>
+      <p id="origin"></p>
+    </div>
+    <noscript>再生には JavaScript を有効にしてください。</noscript>
+    <div class="workbench">
+      <section class="player" aria-label="スタック">
+        <div class="graphs">
+          <section aria-labelledby="left"><h2 id="left">Stack A <small id="count-a"></small></h2>
+            <ol id="a" aria-label="スタック A の先頭から"></ol></section>
+          <section aria-labelledby="right"><h2 id="right">Stack B <small id="count-b"></small></h2>
+            <ol id="b" aria-label="スタック B の先頭から"></ol></section>
+        </div>
+        <div class="note"><span>上がスタックの先頭</span><span>棒の長さは値の順位</span></div>
+        <div class="current">
+          <code id="op"></code>
+          <span id="action"></span>
+          <span id="verdict" role="status"></span>
+        </div>
+        <div class="controls">
+          <div class="seek"><input id="time" type="range" min="0" step="1" aria-label="再生位置">
+            <output for="time" id="progress" aria-live="off"></output>
+          </div>
+          <div class="transport">
+            <button type="button" id="start" aria-label="先頭へ" title="先頭へ"><svg viewBox="0 0 20 20"><path d="M4 3v14M16 4L8 10l8 6Z"/></svg></button>
+            <button type="button" id="prev" aria-label="1手戻る" title="1手戻る"><svg viewBox="0 0 20 20"><path d="m13 4-6 6 6 6"/></svg></button>
+            <button type="button" id="play"><span aria-hidden="true">▶</span><span id="verb">再生</span></button>
+            <button type="button" id="next" aria-label="1手進む" title="1手進む"><svg viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg></button>
+            <button type="button" id="end" aria-label="最後へ" title="最後へ"><svg viewBox="0 0 20 20"><path d="M16 3v14M4 4l8 6-8 6Z"/></svg></button>
+            <select id="speed" aria-label="再生速度">
+              <option value="1400">0.5倍</option><option value="700" selected>1倍</option>
+              <option value="350">2倍</option><option value="175">4倍</option><option value="44">16倍</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <aside aria-labelledby="steps-title">
+        <h2 id="steps-title">命令列 <small id="total"></small></h2>
+        <div id="command-list" tabindex="0" role="group" aria-label="手数を選んで移動"></div>
+        <div class="input-summary"><h3>初期値</h3><p id="values"></p></div>
+      </aside>
+    </div>
+    <footer>push_swap の出力をこの端末内で再生します。入力内容は送信・保存されません。</footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="import">
+      <h2 id="dialog-title">整数と命令を読み込む</h2>
+      <label for="numbers">整数の並び</label>
+      <textarea id="numbers" rows="2" maxlength="12000" spellcheck="false" required></textarea>
+      <small>重複のない整数を空白で区切ります。最大500個。</small>
+      <label for="commands">push_swap の出力</label>
+      <textarea id="commands" rows="5" maxlength="80000" spellcheck="false"></textarea>
+      <small>命令の区切りは改行または空白。最大10,000手。</small>
+      <p id="error" role="alert"></p>
+      <div class="form-actions">
+        <button type="button" id="example">例を使う</button>
+        <button type="button" id="cancel">閉じる</button>
+        <button type="submit" class="primary">読み込む</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

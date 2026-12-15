@@ -59,6 +59,11 @@ def check_sort(binary, nums, as_single_arg=False):
 
 
 ERROR_CASES = [
+    [""],
+    [" \t\n "],
+    ["+0001", "1"],
+    ["9" * 1000],
+    ["-2147483649"],
     ["1", "2", "a"],
     ["1", "1"],
     ["1", "2", "3", "2"],
@@ -77,6 +82,7 @@ ERROR_CASES = [
 NO_OUTPUT_CASES = [
     [],
     ["42"],
+    ["\t-2147483648\r\n+0\v2147483647\f"],
     ["1", "2", "3"],
     ["1 2 3"],
     ["-2147483648", "0", "2147483647"],
@@ -89,14 +95,14 @@ def main():
 
     for args in ERROR_CASES:
         res = run(binary, args)
-        if res.stderr != "Error\n" or res.stdout:
+        if res.returncode != 1 or res.stderr != "Error\n" or res.stdout:
             failures += 1
-            print(f"FAIL error case {args}: stdout={res.stdout!r} "
+            print(f"FAIL error case {args}: rc={res.returncode} stdout={res.stdout!r} "
                   f"stderr={res.stderr!r}")
 
     for args in NO_OUTPUT_CASES:
         res = run(binary, args)
-        if res.stdout or res.stderr:
+        if res.returncode or res.stdout or res.stderr:
             failures += 1
             print(f"FAIL no-output case {args}: stdout={res.stdout!r} "
                   f"stderr={res.stderr!r}")
@@ -116,6 +122,15 @@ def main():
             if not ok or info > 12:
                 failures += 1
                 print(f"FAIL permutation {perm}: {info}")
+
+    # Include mixed signs, both integer bounds and a rotated sorted stack.
+    for nums in ([-2**31, 5, 0, 2**31 - 1, -1, -2],
+                 list(range(51, 100)) + list(range(51)),
+                 list(range(500, 0, -1))):
+        ok, info = check_sort(binary, nums)
+        if not ok:
+            failures += 1
+            print(f"FAIL structured size={len(nums)}: {info}")
 
     rng = random.Random(42)
     for size, rounds in ((6, 20), (10, 20), (100, 10), (500, 3)):

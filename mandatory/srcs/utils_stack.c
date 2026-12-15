@@ -37,6 +37,7 @@ t_elem	*create_tab(int argc, char **argv, int boolean)
 		i++;
 	}
 	tab[i].index = -1;
+	tab[i].filled = 0;
 	return (tab);
 }
 
@@ -76,27 +77,6 @@ stack[start].num < treshold)))
 		start++;
 	}
 	return (stack[max]);
-}
-
-t_elem	get_min_above_tresh(t_elem *stack, int treshold)
-{
-	int	start;
-	int	end;
-	int	min;
-
-	start = get_start_stack(stack);
-	end = get_end_stack(stack);
-	min = -1;
-	while (start <= end)
-	{
-		if (stack[start].num > treshold && \
-(min == -1 || stack[start].num < stack[min].num))
-			min = stack[start].index;
-		start++;
-	}
-	if (min == -1)
-		return (get_min_stack(stack));
-	return (stack[min]);
 }
 
 int	is_sorted(t_elem *stack)
