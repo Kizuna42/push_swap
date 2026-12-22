@@ -47,4 +47,6 @@ make test
 node --test tests/replay.test.cjs
 ```
 
+`make test` は最初に、AddressSanitizer 付きの C のテストで libft の境界条件と確保失敗時の処理を確認します。
+
 Python 3 のテストは出力を独立に再生し、最終状態と命令名を確認します。2〜5個の全順列、整数境界、逆順、乱数シード42の入力を含みます。Node.js のテストは11命令、入力検査、途中への移動、C 本体とサンプルの一致を確認します。

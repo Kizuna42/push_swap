@@ -1,4 +1,6 @@
 *.o
 *.a
 /push_swap
+/tests/test_libft
+*.dSYM/
 __pycache__/
